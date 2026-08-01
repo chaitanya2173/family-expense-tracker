@@ -36,6 +36,9 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     }
 
+    /* Respect the HTML hidden attribute (prevents stuck loading overlay) */
+    [hidden]{ display:none !important; }
+
     body{
       margin:0;
       background:var(--bg);
