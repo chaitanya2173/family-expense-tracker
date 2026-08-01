@@ -351,21 +351,44 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-  </script>
   <script>
     /* ===================== CONFIG ===================== */
     const SUPABASE_URL = "https://cekvlmknvokksjtwsmeb.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XVJI1FLYTpCcDnAwqwBXig_9NUnFjMz";
+    const TABLE = "Expenses";
 
     // 🔑 CHANGE THIS to your family's secret access code
     const FAMILY_CODE = "HappyFamily";
     const AUTH_KEY = "family_tracker_auth";
 
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const $ = (id) => document.getElementById(id);
 
     let allExpenses = [];
+
+    /* ===================== SUPABASE REST HELPERS ===================== */
+    function restHeaders() {
+      return {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json"
+      };
+    }
+
+    async function apiFetch(path, options) {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, options);
+      if (!res.ok) {
+        let msg = "HTTP " + res.status;
+        try {
+          const j = await res.json();
+          if (j.message) msg = j.message;
+          if (j.error) msg = j.error;
+          if (j.details) msg += " — " + j.details;
+        } catch (e) { /* ignore */ }
+        throw new Error(msg);
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
 
     /* ===================== HELPERS ===================== */
     function fmtINR(n) {
@@ -434,18 +457,19 @@
       setAuthMsg("");
     }
 
-    /* ===================== SUPABASE DATA ===================== */
+    /* ===================== DATA ===================== */
     async function loadExpenses() {
-      const { data, error } = await supabase
-        .from("Expenses")
-        .select("*")
-        .order("date", { ascending: false });
-
-      if (error) {
-        console.error("Load error:", error);
-        return;
+      try {
+        const data = await apiFetch(TABLE + "?select=*&order=date.desc", {
+          method: "GET",
+          headers: restHeaders()
+        });
+        allExpenses = data || [];
+      } catch (err) {
+        console.error("Load error:", err);
+        allExpenses = [];
+        setAuthMsg("Could not load expenses: " + err.message, true);
       }
-      allExpenses = data || [];
       render();
     }
 
@@ -460,32 +484,44 @@
       if (!amount || amount <= 0) return alert("Please enter a valid amount.");
 
       setBusy(true);
-      const { error } = await supabase.from("Expenses").insert({
-        date,
-        amount,
-        category,
-        paid_by: paidBy,
-        note,
-        created_at: new Date().toISOString()
-      });
-      setBusy(false);
-
-      if (error) return alert("Failed to add expense: " + error.message);
-
-      $("amount").value = "";
-      $("note").value = "";
-      await loadExpenses();
+      try {
+        await apiFetch(TABLE, {
+          method: "POST",
+          headers: Object.assign(restHeaders(), { "Prefer": "return=minimal" }),
+          body: JSON.stringify({
+            date,
+            amount,
+            category,
+            paid_by: paidBy,
+            note,
+            created_at: new Date().toISOString()
+          })
+        });
+        $("amount").value = "";
+        $("note").value = "";
+        await loadExpenses();
+      } catch (err) {
+        alert("Failed to add expense: " + err.message);
+      } finally {
+        setBusy(false);
+      }
     }
 
     async function deleteExpense(id) {
       if (!confirm("Delete this expense?")) return;
 
       setBusy(true);
-      const { error } = await supabase.from("Expenses").delete().eq("id", id);
-      setBusy(false);
-
-      if (error) return alert("Failed to delete: " + error.message);
-      await loadExpenses();
+      try {
+        await apiFetch(TABLE + "?id=eq." + encodeURIComponent(id), {
+          method: "DELETE",
+          headers: Object.assign(restHeaders(), { "Prefer": "return=minimal" })
+        });
+        await loadExpenses();
+      } catch (err) {
+        alert("Failed to delete: " + err.message);
+      } finally {
+        setBusy(false);
+      }
     }
 
     /* ===================== RENDER ===================== */
