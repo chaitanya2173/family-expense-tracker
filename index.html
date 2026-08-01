@@ -232,22 +232,13 @@
   <div class="auth card" id="authView">
     <div class="logo">💸</div>
     <h2>Family Expense Tracker</h2>
-    <p class="muted">Sign in with your email to access your shared cloud expenses.</p>
+    <p class="muted">Enter your family access code to view shared expenses.</p>
 
-    <div id="authStepEmail">
-      <label style="text-align:left">Email</label>
-      <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email" />
+    <div id="authStepCode">
+      <label style="text-align:left">Family Access Code</label>
+      <input id="codeInput" type="password" placeholder="Enter code" autocomplete="current-password" />
       <div class="btns">
-        <button id="sendOtpBtn">Send OTP</button>
-      </div>
-    </div>
-
-    <div id="authStepOtp" hidden>
-      <label style="text-align:left">Enter the 6-digit code</label>
-      <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" />
-      <div class="btns">
-        <button id="verifyOtpBtn">Verify code</button>
-        <button class="secondary" id="resendOtpBtn">Resend</button>
+        <button id="loginBtn">Login</button>
       </div>
     </div>
 
@@ -363,16 +354,18 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
   </script>
   <script>
-    /* ===================== SUPABASE CONFIG ===================== */
+    /* ===================== CONFIG ===================== */
     const SUPABASE_URL = "https://cekvlmknvokksjtwsmeb.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_XVJI1FLYTpCcDnAwqwBXig_9NUnFjMz";
+
+    // 🔑 CHANGE THIS to your family's secret access code
+    const FAMILY_CODE = "FAMILY2024";
+    const AUTH_KEY = "family_tracker_auth";
 
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const $ = (id) => document.getElementById(id);
 
-    let currentUser = null;
     let allExpenses = [];
-    let otpEmail = "";
 
     /* ===================== HELPERS ===================== */
     function fmtINR(n) {
@@ -414,7 +407,6 @@
       $("loading").hidden = !busy;
     }
 
-    /* ===================== AUTH UI ===================== */
     function setAuthMsg(msg, isError) {
       const el = $("authMsg");
       el.textContent = msg || "";
@@ -422,28 +414,24 @@
       el.classList.toggle("ok", !!msg && !isError);
     }
 
-    function resetAuth() {
-      $("authStepEmail").hidden = false;
-      $("authStepOtp").hidden = true;
-      $("otpInput").value = "";
-      otpEmail = "";
-      setAuthMsg("");
+    function isAuthed() {
+      return localStorage.getItem(AUTH_KEY) === "1";
     }
 
-    function applySession(session) {
-      currentUser = session?.user || null;
+    /* ===================== VIEW SWITCHING ===================== */
+    function showApp() {
+      $("authView").hidden = true;
+      $("appView").hidden = false;
+      $("userEmail").textContent = "Family member";
+      setBusy(true);
+      loadExpenses().finally(() => setBusy(false));
+    }
 
-      if (currentUser) {
-        $("authView").hidden = true;
-        $("appView").hidden = false;
-        $("userEmail").textContent = currentUser.email || "Signed in";
-        setBusy(true);
-        loadExpenses().finally(() => setBusy(false));
-      } else {
-        $("appView").hidden = true;
-        $("authView").hidden = false;
-        resetAuth();
-      }
+    function showAuth() {
+      $("appView").hidden = true;
+      $("authView").hidden = false;
+      $("codeInput").value = "";
+      setAuthMsg("");
     }
 
     /* ===================== SUPABASE DATA ===================== */
@@ -546,70 +534,26 @@
     }
 
     /* ===================== AUTH ACTIONS ===================== */
-    async function sendOtp() {
-      const email = $("emailInput").value.trim();
-      if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        return setAuthMsg("Please enter a valid email address.", true);
-      }
+    function login() {
+      const code = $("codeInput").value.trim();
+      if (!code) return setAuthMsg("Please enter the family access code.", true);
+      if (code !== FAMILY_CODE) return setAuthMsg("Incorrect code. Try again.", true);
 
-      otpEmail = email;
-      setAuthMsg("Sending code…");
-      $("sendOtpBtn").disabled = true;
-
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          shouldCreateUser: true,
-          emailRedirectTo: window.location.origin + window.location.pathname
-        }
-      });
-      $("sendOtpBtn").disabled = false;
-
-      if (error) return setAuthMsg("Failed to send code: " + error.message, true);
-
-      $("authStepEmail").hidden = true;
-      $("authStepOtp").hidden = false;
-      $("otpInput").value = "";
-      $("otpInput").focus();
-      setAuthMsg(`Code sent to ${email}. Check your inbox AND spam folder. If you received a sign-in link instead of a code, click it and you'll be logged in automatically.`);
+      localStorage.setItem(AUTH_KEY, "1");
+      setAuthMsg("");
+      showApp();
     }
 
-    async function verifyOtp() {
-      const token = $("otpInput").value.trim();
-      if (!/^\d{6}$/.test(token)) {
-        return setAuthMsg("Please enter the 6-digit code from your email.", true);
-      }
-
-      setAuthMsg("Verifying…");
-      $("verifyOtpBtn").disabled = true;
-
-      const { error } = await supabase.auth.verifyOtp({
-        email: otpEmail,
-        token,
-        type: "email"
-      });
-      $("verifyOtpBtn").disabled = false;
-
-      if (error) return setAuthMsg("Verification failed: " + error.message, true);
-
-      setAuthMsg("Signed in! Loading your expenses…");
-    }
-
-    async function logout() {
-      await supabase.auth.signOut();
+    function logout() {
+      localStorage.removeItem(AUTH_KEY);
       allExpenses = [];
+      showAuth();
     }
 
     /* ===================== EVENTS ===================== */
-    $("sendOtpBtn").addEventListener("click", sendOtp);
-    $("resendOtpBtn").addEventListener("click", sendOtp);
-    $("verifyOtpBtn").addEventListener("click", verifyOtp);
-
-    $("otpInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") verifyOtp();
-    });
-    $("emailInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendOtp();
+    $("loginBtn").addEventListener("click", login);
+    $("codeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") login();
     });
 
     $("logoutBtn").addEventListener("click", logout);
@@ -617,7 +561,7 @@
     $("addBtn").addEventListener("click", addExpense);
 
     $("pdfBtn").addEventListener("click", () => {
-      $("printUser").textContent = currentUser?.email || "";
+      $("printUser").textContent = "Family Expense Report";
       $("printDate").textContent = new Date().toLocaleString();
       window.print();
     });
@@ -627,17 +571,13 @@
 
     /* ===================== BOOTSTRAP (AUTO LOGIN) ===================== */
     initDefaults();
-    setBusy(true);
+    setBusy(false);
 
-    supabase.auth.onAuthStateChange((event, session) => {
-      applySession(session);
-    });
-
-    (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      applySession(session);
-      setBusy(false);
-    })();
+    if (isAuthed()) {
+      showApp();
+    } else {
+      showAuth();
+    }
   </script>
 </body>
 </html>
