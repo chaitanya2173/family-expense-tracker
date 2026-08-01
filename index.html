@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Family Expense Tracker</title>
+
+  <style>
+    /* DEFAULT = LIGHT THEME */
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#0b1220;
+      --muted:#4b5565;
+      --accent:#2e62a5;
+      --danger:#e95a36;
+
+      color-scheme: light;
+    }
+
+    /* DARK THEME OVERRIDES */
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#0b1220;
+        --card:#121a2b;
+        --text:#e8eefc;
+        --muted:#9fb0d0;
+        --accent:#6aa9ff;
+        --danger:#ff6a6a;
+
+        color-scheme: dark;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    .wrap { max-width: 980px; margin: 28px auto; padding: 0 16px; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+
+    .grid { display:grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 900px) { .grid { grid-template-columns: 360px 1fr; } }
+
+    .card {
+      background:var(--card);
+      border:1px solid color-mix(in srgb, var(--text) 10%, transparent);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    label { display:block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
+
+    /* Form controls follow current theme via variables */
+    input, select, textarea {
+      width:100%;
+      padding: 10px;
+      border-radius: 10px;
+      border:1px solid color-mix(in srgb, var(--text) 18%, transparent);
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      color: var(--text);
+      outline: none;
+      accent-color: var(--accent);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: color-mix(in srgb, var(--text) 55%, transparent);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    /* Dropdown menu items per theme */
+    @media (prefers-color-scheme: dark){
+      select option { background:#0b1220; color:#e8eefc; }
+    }
+    @media (prefers-color-scheme: light){
+      select option { background:#ffffff; color:#0b1220; }
+    }
+
+    .row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--accent);
+      color: color-mix(in srgb, var(--bg) 20%, #000 80%);
+      font-weight: 700;
+      cursor:pointer;
+    }
+
+    button.secondary {
+      background: color-mix(in srgb, var(--text) 10%, transparent);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: color-mix(in srgb, var(--bg) 20%, #000 80%);
+    }
+
+    .btns { display:flex; gap:10px; flex-wrap: wrap; margin-top: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    table { width:100%; border-collapse: collapse; }
+    th, td {
+      text-align:left;
+      padding: 10px 8px;
+      border-bottom:1px solid color-mix(in srgb, var(--text) 12%, transparent);
+      font-size: 13px;
+    }
+    th { color: var(--muted); font-weight: 600; }
+
+    .pill {
+      display:inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--text) 10%, transparent);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .topbar {
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 0;
+    }
+
+    .kpi { display:flex; gap: 10px; flex-wrap: wrap; }
+    .kpi .card { padding: 10px 12px; }
+    .kpi strong { font-size: 16px; display:block; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>Family Expense Tracker (Local)</h1>
+    <div class="grid">
+      <div class="card">
+        <div class="muted">Data is stored only on this device (localStorage). Use Export for backup.</div>
+
+        <label>Date</label>
+        <input id="date" type="date" />
+
+        <div class="row">
+          <div>
+            <label>Amount (₹)</label>
+            <input id="amount" type="number" step="0.01" placeholder="e.g. 250" />
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="category">
+              <option>Groceries</option>
+              <option>Rent</option>
+              <option>Utilities</option>
+              <option>Transport</option>
+              <option>Eating Out</option>
+              <option>Medical</option>
+              <option>Education</option>
+              <option>Shopping</option>
+              <option>Entertainment</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Paid By</label>
+        <input id="paidBy" placeholder="e.g. Chaitanya" />
+
+        <label>Note</label>
+        <input id="note" placeholder="e.g. veggies + milk" />
+
+        <div class="btns">
+          <button id="addBtn">Add expense</button>
+          <button class="secondary" id="exportBtn">Export JSON</button>
+          <button class="secondary" id="importBtn">Import JSON</button>
+          <button class="danger" id="clearBtn">Clear all</button>
+        </div>
+
+        <input id="fileInput" type="file" accept="application/json" style="display:none" />
+      </div>
+
+      <div class="card">
+        <div class="topbar">
+          <div>
+            <label style="margin-top:0">Month</label>
+            <input id="month" type="month" />
+          </div>
+          <div>
+            <label style="margin-top:0">Search</label>
+            <input id="search" placeholder="category / note / paid by" />
+          </div>
+        </div>
+
+        <div class="kpi" style="margin-top:12px;">
+          <div class="card"><span class="muted">This month total</span><strong id="monthTotal">₹0</strong></div>
+          <div class="card"><span class="muted">Items</span><strong id="itemCount">0</strong></div>
+        </div>
+
+        <div style="margin-top:12px; overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Category</th>
+                <th>Paid By</th>
+                <th>Note</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="muted" style="margin-top:10px;">Tip: export regularly so you don’t lose data if browser storage is cleared.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "family_expenses_v1";
+    const $ = (id) => document.getElementById(id);
+
+    function loadExpenses() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function saveExpenses(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function fmtINR(n) {
+      const val = Number(n || 0);
+      return val.toLocaleString("en-IN", { style:"currency", currency:"INR", maximumFractionDigits: 2 });
+    }
+
+    function uid() {
+      return Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+    }
+
+    function monthKeyFromISO(dateISO) {
+      return (dateISO || "").slice(0,7);
+    }
+
+    function getState() {
+      const month = $("month").value;
+      const search = ($("search").value || "").toLowerCase().trim();
+      return { month, search };
+    }
+
+    function matchesSearch(item, search) {
+      if (!search) return true;
+      const hay = `${item.category} ${item.note} ${item.paidBy}`.toLowerCase();
+      return hay.includes(search);
+    }
+
+    function render() {
+      const items = loadExpenses().sort((a,b) => (b.date || "").localeCompare(a.date || ""));
+      const { month, search } = getState();
+
+      const filtered = items.filter(it => {
+        const inMonth = !month || monthKeyFromISO(it.date) === month;
+        return inMonth && matchesSearch(it, search);
+      });
+
+      const total = filtered.reduce((sum, it) => sum + Number(it.amount || 0), 0);
+      $("monthTotal").textContent = fmtINR(total);
+      $("itemCount").textContent = String(filtered.length);
+
+      const tbody = $("tbody");
+      tbody.innerHTML = "";
+      for (const it of filtered) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${it.date || ""}</td>
+          <td><strong>${fmtINR(it.amount)}</strong></td>
+          <td><span class="pill">${it.category || ""}</span></td>
+          <td>${it.paidBy || ""}</td>
+          <td>${it.note || ""}</td>
+          <td><button class="secondary" data-del="${it.id}">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      tbody.querySelectorAll("button[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-del");
+          const next = loadExpenses().filter(x => x.id !== id);
+          saveExpenses(next);
+          render();
+        });
+      });
+    }
+
+    function initDefaults() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2,"0");
+      const dd = String(today.getDate()).padStart(2,"0");
+
+      $("date").value = `${yyyy}-${mm}-${dd}`;
+      $("month").value = `${yyyy}-${mm}`;
+    }
+
+    $("addBtn").addEventListener("click", () => {
+      const date = $("date").value;
+      const amount = Number($("amount").value);
+      const category = $("category").value;
+      const paidBy = $("paidBy").value.trim();
+      const note = $("note").value.trim();
+
+      if (!date) return alert("Please select a date.");
+      if (!amount || amount <= 0) return alert("Please enter a valid amount.");
+
+      const item = { id: uid(), date, amount, category, paidBy, note, createdAt: new Date().toISOString() };
+      const items = loadExpenses();
+      items.push(item);
+      saveExpenses(items);
+
+      $("amount").value = "";
+      $("note").value = "";
+      render();
+    });
+
+    $("exportBtn").addEventListener("click", () => {
+      const data = loadExpenses();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `family-expenses-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $("importBtn").addEventListener("click", () => $("fileInput").click());
+    $("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      let imported;
+      try { imported = JSON.parse(text); }
+      catch { return alert("Invalid JSON file."); }
+
+      if (!Array.isArray(imported)) return alert("JSON must be an array of expenses.");
+
+      const cleaned = imported
+        .filter(x => x && typeof x === "object")
+        .map(x => ({
+          id: x.id || uid(),
+          date: x.date || "",
+          amount: Number(x.amount || 0),
+          category: x.category || "Other",
+          paidBy: x.paidBy || "",
+          note: x.note || "",
+          createdAt: x.createdAt || new Date().toISOString()
+        }))
+        .filter(x => x.date && x.amount > 0);
+
+      if (!cleaned.length) return alert("No valid expenses found in file.");
+      if (!confirm(`Import ${cleaned.length} expenses? This will MERGE with existing data.`)) return;
+
+      const items = loadExpenses();
+      saveExpenses(items.concat(cleaned));
+      e.target.value = "";
+      render();
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      if (!confirm("Clear ALL expenses from this device?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    });
+
+    $("month").addEventListener("change", render);
+    $("search").addEventListener("input", render);
+
+    initDefaults();
+    render();
+  </script>
+</body>
+</html>
