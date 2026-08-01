@@ -15,7 +15,6 @@
       --muted:#4b5565;
       --accent:#2e62a5;
       --danger:#e95a36;
-
       color-scheme: light;
     }
 
@@ -28,39 +27,38 @@
         --muted:#9fb0d0;
         --accent:#6aa9ff;
         --danger:#ff6a6a;
-
         color-scheme: dark;
       }
     }
 
-    * {
+    *{
       box-sizing: border-box;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     }
 
-    body {
+    body{
       margin:0;
       background:var(--bg);
       color:var(--text);
     }
 
-    .wrap { max-width: 980px; margin: 28px auto; padding: 0 16px; }
-    h1 { font-size: 20px; margin: 0 0 12px; }
+    .wrap{ max-width: 980px; margin: 28px auto; padding: 0 16px; }
+    h1{ font-size: 20px; margin: 0 0 12px; }
+    h2{ font-size: 18px; margin: 0 0 6px; }
 
-    .grid { display:grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 900px) { .grid { grid-template-columns: 360px 1fr; } }
+    .grid{ display:grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 900px){ .grid{ grid-template-columns: 360px 1fr; } }
 
-    .card {
+    .card{
       background:var(--card);
       border:1px solid color-mix(in srgb, var(--text) 10%, transparent);
       border-radius: 14px;
       padding: 14px;
     }
 
-    label { display:block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
+    label{ display:block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
 
-    /* Form controls follow current theme via variables */
-    input, select, textarea {
+    input, select, textarea{
       width:100%;
       padding: 10px;
       border-radius: 10px;
@@ -71,11 +69,11 @@
       accent-color: var(--accent);
     }
 
-    input::placeholder, textarea::placeholder {
+    input::placeholder, textarea::placeholder{
       color: color-mix(in srgb, var(--text) 55%, transparent);
     }
 
-    input:focus, select:focus, textarea:focus {
+    input:focus, select:focus, textarea:focus{
       border-color: color-mix(in srgb, var(--accent) 55%, transparent);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
     }
@@ -88,9 +86,9 @@
       select option { background:#ffffff; color:#0b1220; }
     }
 
-    .row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    button {
+    button{
       padding: 10px 12px;
       border-radius: 10px;
       border: 0;
@@ -100,30 +98,35 @@
       cursor:pointer;
     }
 
-    button.secondary {
+    button.secondary{
       background: color-mix(in srgb, var(--text) 10%, transparent);
       color: var(--text);
       font-weight: 600;
     }
 
-    button.danger {
+    button.danger{
       background: var(--danger);
       color: color-mix(in srgb, var(--bg) 20%, #000 80%);
     }
 
-    .btns { display:flex; gap:10px; flex-wrap: wrap; margin-top: 12px; }
-    .muted { color: var(--muted); font-size: 12px; }
+    button:disabled{
+      opacity:.6;
+      cursor: default;
+    }
 
-    table { width:100%; border-collapse: collapse; }
-    th, td {
+    .btns{ display:flex; gap:10px; flex-wrap: wrap; margin-top: 12px; }
+    .muted{ color: var(--muted); font-size: 12px; }
+
+    table{ width:100%; border-collapse: collapse; }
+    th, td{
       text-align:left;
       padding: 10px 8px;
       border-bottom:1px solid color-mix(in srgb, var(--text) 12%, transparent);
       font-size: 13px;
     }
-    th { color: var(--muted); font-weight: 600; }
+    th{ color: var(--muted); font-weight: 600; }
 
-    .pill {
+    .pill{
       display:inline-block;
       padding: 2px 8px;
       border-radius: 999px;
@@ -132,27 +135,136 @@
       font-size: 12px;
     }
 
-    .topbar {
+    .topbar{
       display:flex;
       gap: 10px;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      margin: 10px 0 0;
+      margin: 0 0 14px;
     }
 
-    .kpi { display:flex; gap: 10px; flex-wrap: wrap; }
-    .kpi .card { padding: 10px 12px; }
-    .kpi strong { font-size: 16px; display:block; }
+    .topbtns{ display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+
+    .kpi{ display:flex; gap: 10px; flex-wrap: wrap; }
+    .kpi .card{ padding: 10px 12px; }
+    .kpi strong{ font-size: 16px; display:block; }
+
+    /* ---- AUTH VIEW ---- */
+    .auth{
+      max-width: 420px;
+      margin: 40px auto;
+      text-align:center;
+      padding: 24px;
+    }
+    .auth .logo{ font-size: 30px; margin-bottom: 6px; }
+    .auth input{ text-align:center; }
+    .auth .btns{ justify-content: center; }
+    .auth-msg{ margin-top: 12px; min-height: 18px; }
+    .auth-msg.err{ color: var(--danger); }
+    .auth-msg.ok{ color: var(--accent); }
+
+    /* ---- LOADING OVERLAY ---- */
+    .loading{
+      position: fixed;
+      inset: 0;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      z-index: 50;
+    }
+    .spinner{
+      width: 18px; height: 18px;
+      border: 2px solid color-mix(in srgb, var(--text) 25%, transparent);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    /* Only visible on paper */
+    #printHeader{ display:none; }
+
+    /* ---- PRINT / PDF OUTPUT ---- */
+    @media print{
+      body{ background:#fff !important; color:#000 !important; }
+      :root{ color-scheme: light; }
+
+      .wrap{ margin:0 !important; max-width:none !important; padding:0 !important; }
+
+      /* Show a clean report title, hide app UI */
+      #printHeader{ display:block; margin-bottom: 14px; }
+      #printHeader h1{ margin: 0 0 4px; }
+      #appView .topbar{ display:none !important; }
+      #authView, #loading, .loading{ display:none !important; }
+
+      /* Single column on paper */
+      .grid{ grid-template-columns: 1fr !important; }
+
+      /* Hide the input panel (left card) completely */
+      .grid > .card:first-child{ display:none !important; }
+
+      /* Hide interactive filters/controls on the report */
+      #search, #month, .btns{ display:none !important; }
+
+      .card{ border:none !important; }
+      th, td{ border-bottom:1px solid #ddd !important; }
+      .pill{ background:#eee !important; color:#000 !important; }
+      .muted{ color:#444 !important; }
+    }
   </style>
 </head>
 
 <body>
-  <div class="wrap">
-    <h1>Family Expense Tracker (Local)</h1>
+  <!-- LOADING OVERLAY -->
+  <div class="loading" id="loading" hidden>
+    <div class="spinner"></div>
+    <span>Loading…</span>
+  </div>
+
+  <!-- ==================== AUTH VIEW ==================== -->
+  <div class="auth card" id="authView">
+    <div class="logo">💸</div>
+    <h2>Family Expense Tracker</h2>
+    <p class="muted">Sign in with your email to access your shared cloud expenses.</p>
+
+    <div id="authStepEmail">
+      <label style="text-align:left">Email</label>
+      <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email" />
+      <div class="btns">
+        <button id="sendOtpBtn">Send OTP</button>
+      </div>
+    </div>
+
+    <div id="authStepOtp" hidden>
+      <label style="text-align:left">Enter the 6-digit code</label>
+      <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" />
+      <div class="btns">
+        <button id="verifyOtpBtn">Verify code</button>
+        <button class="secondary" id="resendOtpBtn">Resend</button>
+      </div>
+    </div>
+
+    <div class="auth-msg muted" id="authMsg"></div>
+  </div>
+
+  <!-- ==================== APP VIEW ==================== -->
+  <div class="wrap" id="appView" hidden>
+    <div class="topbar">
+      <h1>Family Expense Tracker</h1>
+      <div class="topbtns">
+        <span class="pill" id="userEmail"></span>
+        <button class="secondary" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
     <div class="grid">
+      <!-- INPUT CARD -->
       <div class="card">
-        <div class="muted">Data is stored only on this device (localStorage). Use Export for backup.</div>
+        <div class="muted">Stored securely in your shared cloud database (Supabase).</div>
 
         <label>Date</label>
         <input id="date" type="date" />
@@ -187,15 +299,12 @@
 
         <div class="btns">
           <button id="addBtn">Add expense</button>
-          <button class="secondary" id="exportBtn">Export JSON</button>
-          <button class="secondary" id="importBtn">Import JSON</button>
-          <button class="danger" id="clearBtn">Clear all</button>
+          <button class="secondary" id="pdfBtn">Download PDF</button>
         </div>
-
-        <input id="fileInput" type="file" accept="application/json" style="display:none" />
       </div>
 
-      <div class="card">
+      <!-- REPORT CARD -->
+      <div class="card" id="reportCard">
         <div class="topbar">
           <div>
             <label style="margin-top:0">Month</label>
@@ -208,8 +317,14 @@
         </div>
 
         <div class="kpi" style="margin-top:12px;">
-          <div class="card"><span class="muted">This month total</span><strong id="monthTotal">₹0</strong></div>
-          <div class="card"><span class="muted">Items</span><strong id="itemCount">0</strong></div>
+          <div class="card">
+            <span class="muted">This month total</span>
+            <strong id="monthTotal">₹0</strong>
+          </div>
+          <div class="card">
+            <span class="muted">Items</span>
+            <strong id="itemCount">0</strong>
+          </div>
         </div>
 
         <div style="margin-top:12px; overflow:auto;">
@@ -226,36 +341,58 @@
             </thead>
             <tbody id="tbody"></tbody>
           </table>
+          <div class="muted" id="emptyMsg" style="margin-top:8px;" hidden>No expenses match. Add one or change filters.</div>
         </div>
 
-        <div class="muted" style="margin-top:10px;">Tip: export regularly so you don’t lose data if browser storage is cleared.</div>
+        <div class="muted" style="margin-top:10px;">
+          PDF: Click “Download PDF” → choose “Save as PDF” in the print dialog.
+        </div>
       </div>
+    </div>
+
+    <!-- PRINT-ONLY REPORT HEADER -->
+    <div id="printHeader">
+      <h1>Family Expense Tracker</h1>
+      <div class="muted">Generated by <span id="printUser"></span> on <span id="printDate"></span></div>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+  </script>
   <script>
-    const STORAGE_KEY = "family_expenses_v1";
+    /* ===================== SUPABASE CONFIG ===================== */
+    const SUPABASE_URL = "https://cekvlmknvokksjtwsmeb.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_XVJI1FLYTpCcDnAwqwBXig_9NUnFjMz";
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const $ = (id) => document.getElementById(id);
 
-    function loadExpenses() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-      catch { return []; }
-    }
-    function saveExpenses(items) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    }
+    let currentUser = null;
+    let allExpenses = [];
+    let otpEmail = "";
 
+    /* ===================== HELPERS ===================== */
     function fmtINR(n) {
       const val = Number(n || 0);
-      return val.toLocaleString("en-IN", { style:"currency", currency:"INR", maximumFractionDigits: 2 });
+      return val.toLocaleString("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2
+      });
     }
 
-    function uid() {
-      return Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&" + "amp;",
+        "<": "&" + "lt;",
+        ">": "&" + "gt;",
+        '"': "&" + "quot;",
+        "'": "&" + "#39;"
+      }[c]));
     }
 
     function monthKeyFromISO(dateISO) {
-      return (dateISO || "").slice(0,7);
+      return (dateISO || "").slice(0, 7); // YYYY-MM
     }
 
     function getState() {
@@ -266,59 +403,62 @@
 
     function matchesSearch(item, search) {
       if (!search) return true;
-      const hay = `${item.category} ${item.note} ${item.paidBy}`.toLowerCase();
+      const hay = `${item.category} ${item.note} ${item.paid_by}`.toLowerCase();
       return hay.includes(search);
     }
 
-    function render() {
-      const items = loadExpenses().sort((a,b) => (b.date || "").localeCompare(a.date || ""));
-      const { month, search } = getState();
+    function setBusy(busy) {
+      $("loading").hidden = !busy;
+    }
 
-      const filtered = items.filter(it => {
-        const inMonth = !month || monthKeyFromISO(it.date) === month;
-        return inMonth && matchesSearch(it, search);
-      });
+    /* ===================== AUTH UI ===================== */
+    function setAuthMsg(msg, isError) {
+      const el = $("authMsg");
+      el.textContent = msg || "";
+      el.classList.toggle("err", !!isError);
+      el.classList.toggle("ok", !!msg && !isError);
+    }
 
-      const total = filtered.reduce((sum, it) => sum + Number(it.amount || 0), 0);
-      $("monthTotal").textContent = fmtINR(total);
-      $("itemCount").textContent = String(filtered.length);
+    function resetAuth() {
+      $("authStepEmail").hidden = false;
+      $("authStepOtp").hidden = true;
+      $("otpInput").value = "";
+      otpEmail = "";
+      setAuthMsg("");
+    }
 
-      const tbody = $("tbody");
-      tbody.innerHTML = "";
-      for (const it of filtered) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${it.date || ""}</td>
-          <td><strong>${fmtINR(it.amount)}</strong></td>
-          <td><span class="pill">${it.category || ""}</span></td>
-          <td>${it.paidBy || ""}</td>
-          <td>${it.note || ""}</td>
-          <td><button class="secondary" data-del="${it.id}">Delete</button></td>
-        `;
-        tbody.appendChild(tr);
+    function applySession(session) {
+      currentUser = session?.user || null;
+
+      if (currentUser) {
+        $("authView").hidden = true;
+        $("appView").hidden = false;
+        $("userEmail").textContent = currentUser.email || "Signed in";
+        setBusy(true);
+        loadExpenses().finally(() => setBusy(false));
+      } else {
+        $("appView").hidden = true;
+        $("authView").hidden = false;
+        resetAuth();
       }
-
-      tbody.querySelectorAll("button[data-del]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-del");
-          const next = loadExpenses().filter(x => x.id !== id);
-          saveExpenses(next);
-          render();
-        });
-      });
     }
 
-    function initDefaults() {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2,"0");
-      const dd = String(today.getDate()).padStart(2,"0");
+    /* ===================== SUPABASE DATA ===================== */
+    async function loadExpenses() {
+      const { data, error } = await supabase
+        .from("Expenses")
+        .select("*")
+        .order("date", { ascending: false });
 
-      $("date").value = `${yyyy}-${mm}-${dd}`;
-      $("month").value = `${yyyy}-${mm}`;
+      if (error) {
+        console.error("Load error:", error);
+        return;
+      }
+      allExpenses = data || [];
+      render();
     }
 
-    $("addBtn").addEventListener("click", () => {
+    async function addExpense() {
       const date = $("date").value;
       const amount = Number($("amount").value);
       const category = $("category").value;
@@ -328,71 +468,168 @@
       if (!date) return alert("Please select a date.");
       if (!amount || amount <= 0) return alert("Please enter a valid amount.");
 
-      const item = { id: uid(), date, amount, category, paidBy, note, createdAt: new Date().toISOString() };
-      const items = loadExpenses();
-      items.push(item);
-      saveExpenses(items);
+      setBusy(true);
+      const { error } = await supabase.from("Expenses").insert({
+        date,
+        amount,
+        category,
+        paid_by: paidBy,
+        note,
+        created_at: new Date().toISOString()
+      });
+      setBusy(false);
+
+      if (error) return alert("Failed to add expense: " + error.message);
 
       $("amount").value = "";
       $("note").value = "";
-      render();
+      await loadExpenses();
+    }
+
+    async function deleteExpense(id) {
+      if (!confirm("Delete this expense?")) return;
+
+      setBusy(true);
+      const { error } = await supabase.from("Expenses").delete().eq("id", id);
+      setBusy(false);
+
+      if (error) return alert("Failed to delete: " + error.message);
+      await loadExpenses();
+    }
+
+    /* ===================== RENDER ===================== */
+    function render() {
+      const { month, search } = getState();
+
+      const filtered = allExpenses.filter((it) => {
+        const inMonth = !month || monthKeyFromISO(it.date) === month;
+        return inMonth && matchesSearch(it, search);
+      });
+
+      const total = filtered.reduce((sum, it) => sum + Number(it.amount || 0), 0);
+      $("monthTotal").textContent = fmtINR(total);
+      $("itemCount").textContent = String(filtered.length);
+      $("emptyMsg").hidden = filtered.length > 0;
+
+      const tbody = $("tbody");
+      tbody.innerHTML = "";
+
+      for (const it of filtered) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${esc(it.date)}</td>
+          <td><strong>${fmtINR(it.amount)}</strong></td>
+          <td><span class="pill">${esc(it.category)}</span></td>
+          <td>${esc(it.paid_by)}</td>
+          <td>${esc(it.note)}</td>
+          <td><button class="secondary" data-del="${esc(it.id)}">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      tbody.querySelectorAll("button[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteExpense(btn.getAttribute("data-del")));
+      });
+    }
+
+    function initDefaults() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+
+      $("date").value = `${yyyy}-${mm}-${dd}`;
+      $("month").value = `${yyyy}-${mm}`;
+    }
+
+    /* ===================== AUTH ACTIONS ===================== */
+    async function sendOtp() {
+      const email = $("emailInput").value.trim();
+      if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        return setAuthMsg("Please enter a valid email address.", true);
+      }
+
+      otpEmail = email;
+      setAuthMsg("Sending code…");
+      $("sendOtpBtn").disabled = true;
+
+      const { error } = await supabase.auth.signInWithOtp({ email });
+      $("sendOtpBtn").disabled = false;
+
+      if (error) return setAuthMsg("Failed to send code: " + error.message, true);
+
+      $("authStepEmail").hidden = true;
+      $("authStepOtp").hidden = false;
+      $("otpInput").value = "";
+      $("otpInput").focus();
+      setAuthMsg(`Code sent to ${email}. Enter the 6-digit code.`);
+    }
+
+    async function verifyOtp() {
+      const token = $("otpInput").value.trim();
+      if (!/^\d{6}$/.test(token)) {
+        return setAuthMsg("Please enter the 6-digit code from your email.", true);
+      }
+
+      setAuthMsg("Verifying…");
+      $("verifyOtpBtn").disabled = true;
+
+      const { error } = await supabase.auth.verifyOtp({
+        email: otpEmail,
+        token,
+        type: "email"
+      });
+      $("verifyOtpBtn").disabled = false;
+
+      if (error) return setAuthMsg("Verification failed: " + error.message, true);
+
+      setAuthMsg("Signed in! Loading your expenses…");
+    }
+
+    async function logout() {
+      await supabase.auth.signOut();
+      allExpenses = [];
+    }
+
+    /* ===================== EVENTS ===================== */
+    $("sendOtpBtn").addEventListener("click", sendOtp);
+    $("resendOtpBtn").addEventListener("click", sendOtp);
+    $("verifyOtpBtn").addEventListener("click", verifyOtp);
+
+    $("otpInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyOtp();
+    });
+    $("emailInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendOtp();
     });
 
-    $("exportBtn").addEventListener("click", () => {
-      const data = loadExpenses();
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `family-expenses-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+    $("logoutBtn").addEventListener("click", logout);
 
-    $("importBtn").addEventListener("click", () => $("fileInput").click());
-    $("fileInput").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const text = await file.text();
-      let imported;
-      try { imported = JSON.parse(text); }
-      catch { return alert("Invalid JSON file."); }
+    $("addBtn").addEventListener("click", addExpense);
 
-      if (!Array.isArray(imported)) return alert("JSON must be an array of expenses.");
-
-      const cleaned = imported
-        .filter(x => x && typeof x === "object")
-        .map(x => ({
-          id: x.id || uid(),
-          date: x.date || "",
-          amount: Number(x.amount || 0),
-          category: x.category || "Other",
-          paidBy: x.paidBy || "",
-          note: x.note || "",
-          createdAt: x.createdAt || new Date().toISOString()
-        }))
-        .filter(x => x.date && x.amount > 0);
-
-      if (!cleaned.length) return alert("No valid expenses found in file.");
-      if (!confirm(`Import ${cleaned.length} expenses? This will MERGE with existing data.`)) return;
-
-      const items = loadExpenses();
-      saveExpenses(items.concat(cleaned));
-      e.target.value = "";
-      render();
-    });
-
-    $("clearBtn").addEventListener("click", () => {
-      if (!confirm("Clear ALL expenses from this device?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      render();
+    $("pdfBtn").addEventListener("click", () => {
+      $("printUser").textContent = currentUser?.email || "";
+      $("printDate").textContent = new Date().toLocaleString();
+      window.print();
     });
 
     $("month").addEventListener("change", render);
     $("search").addEventListener("input", render);
 
+    /* ===================== BOOTSTRAP (AUTO LOGIN) ===================== */
     initDefaults();
-    render();
+    setBusy(true);
+
+    supabase.auth.onAuthStateChange((event, session) => {
+      applySession(session);
+    });
+
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      applySession(session);
+      setBusy(false);
+    })();
   </script>
 </body>
 </html>
+
