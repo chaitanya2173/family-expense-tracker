@@ -12,9 +12,10 @@
 -- The app uses a shared "Family Access Code" stored in the
 -- front-end (index.html / indexpdf.html). Once a family member
 -- enters the correct code, the app talks to Supabase using the
--- anon key. For that to work, RLS must allow the anon role to
--- read / insert / delete rows. Anyone WITHOUT the code cannot
--- reach the app UI, so the data stays private to your family.
+-- publishable key (formerly called the "anon key"). For that to
+-- work, RLS must allow the anon role to read / insert / delete
+-- rows. Anyone WITHOUT the code cannot reach the app UI, so the
+-- data stays private to your family.
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -23,11 +24,12 @@
 alter table public."Expenses" enable row level security;
 
 -- ------------------------------------------------------------
--- 2. RLS Policies — allow access via the app's anon key.
---    The Family Access Code in the UI is the gatekeeper.
+-- 2. RLS Policies — allow access via the app's publishable key
+--    (formerly "anon key"). The Family Access Code in the UI is
+--    the gatekeeper.
 -- ------------------------------------------------------------
 
--- SELECT: allow reading all shared expenses (via anon key)
+-- SELECT: allow reading all shared expenses
 drop policy if exists "Family members can view shared expenses" on public."Expenses";
 create policy "Family members can view shared expenses"
   on public."Expenses"
@@ -35,7 +37,7 @@ create policy "Family members can view shared expenses"
   to anon, authenticated
   using (true);
 
--- INSERT: allow adding expenses (via anon key)
+-- INSERT: allow adding expenses
 drop policy if exists "Family members can insert expenses" on public."Expenses";
 create policy "Family members can insert expenses"
   on public."Expenses"
@@ -43,7 +45,7 @@ create policy "Family members can insert expenses"
   to anon, authenticated
   with check (true);
 
--- DELETE: allow deleting expenses (via anon key)
+-- DELETE: allow deleting expenses
 drop policy if exists "Family members can delete expenses" on public."Expenses";
 create policy "Family members can delete expenses"
   on public."Expenses"

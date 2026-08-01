@@ -356,13 +356,13 @@
   <script>
     /* ===================== CONFIG ===================== */
     const SUPABASE_URL = "https://cekvlmknvokksjtwsmeb.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_XVJI1FLYTpCcDnAwqwBXig_9NUnFjMz";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XVJI1FLYTpCcDnAwqwBXig_9NUnFjMz";
 
     // 🔑 CHANGE THIS to your family's secret access code
     const FAMILY_CODE = "HappyFamily";
     const AUTH_KEY = "family_tracker_auth";
 
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const $ = (id) => document.getElementById(id);
 
     let allExpenses = [];
